@@ -523,7 +523,7 @@ global-utilities:
   @apply block rounded-sm border;
 
   &:hover {
-    border-color: var(--color-base-400);
+    border-color: var(--color-neutral-400);
   }
 }
 ```
