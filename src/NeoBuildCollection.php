@@ -314,14 +314,46 @@ class NeoBuildCollection {
   }
 
   /**
-   * Clears all Tailwind sources.
+   * Clears all Tailwind sources and source exclusions.
    *
    * @return $this
    *   The current instance for method chaining.
    */
   public function clearTailwindSources(): self {
     $this->neo['tailwind']['source'] = [];
+    $this->neo['tailwind']['source_not'] = [];
     return $this;
+  }
+
+  /**
+   * Excludes a path from Tailwind's class scan.
+   *
+   * Rendered as `@source not`. Tailwind reads every file it scans for class
+   * candidates, so a path holding text that only looks like classes (tests,
+   * docs, vendored scripts) adds rules no page uses.
+   *
+   * @param string $id
+   *   The unique ID for the exclusion. Typically extensionName:type.
+   *   Passing an $id that is already used will overwrite the existing path.
+   * @param string $path
+   *   The path or glob to exclude, relative to the docroot.
+   *
+   * @return $this
+   *   The current instance for method chaining.
+   */
+  public function addTailwindSourceExclusion(string $id, string $path): self {
+    $this->neo['tailwind']['source_not'][$id] = $path;
+    return $this;
+  }
+
+  /**
+   * Get Tailwind source exclusions.
+   *
+   * @return array
+   *   An array of excluded paths, keyed by ID.
+   */
+  public function getTailwindSourceExclusions(): array {
+    return $this->neo['tailwind']['source_not'] ?? [];
   }
 
   /**

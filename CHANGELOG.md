@@ -1,5 +1,22 @@
 # Changelog
 
+## Tests, docs and vendored libraries stay out of the class scan
+
+**Classes from a package's tests and docs compiled into every site's stylesheet.** neo_build
+points Tailwind at each extension's `src/`, root module files and `templates/`, but a `@source`
+inside a gitignored directory (every contrib package) makes Tailwind's automatic detection walk
+the whole package. That walk is what reaches components, config and module ymls, which sites
+rely on, and it also reached `tests/`, `docs/`, Markdown and vendored scripts such as
+neo_alchemist_library's `tailwindcss-browser.js`. Their fixture classes, doc examples and the
+whole Tailwind utility catalogue were compiled in, along with invalid rules made from token
+strings like `[node:field_a]`.
+
+Every extension now adds `@source not` for `**/tests/**`, `**/docs/**`, `**/*.md`, `lib/**` and
+`modules/*/lib/**` (`Preparer::UNSCANNED`), through the new
+`NeoBuildCollection::addTailwindSourceExclusion()`. On coss this took about 470 unused rules and
+37 KB out of each of the front and back bundles; no class used in config or content was among
+them. A theme's own `src/**/lib` helpers are still scanned. Rebuild assets to pick it up.
+
 ## Production JavaScript is fully minified
 
 A production build used to ship every `dist/*.js` half-minified. The build runs

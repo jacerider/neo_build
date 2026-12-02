@@ -42,6 +42,22 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 class Preparer {
 
   /**
+   * Paths in an extension that never hold markup, kept out of the class scan.
+   *
+   * Keyed by the exclusion's ID suffix. `lib` is a top-level folder of
+   * vendored libraries only (Alpine, tailwindcss-browser): the extension's, or
+   * a submodule's, which the package-wide walk reaches even when that
+   * submodule is not enabled. A theme's own `src/js/lib` helpers stay scanned.
+   */
+  public const UNSCANNED = [
+    'NotTests' => '**/tests/**',
+    'NotDocs' => '**/docs/**',
+    'NotLib' => 'lib/**',
+    'NotSubmoduleLib' => 'modules/*/lib/**',
+    'NotMarkdown' => '**/*.md',
+  ];
+
+  /**
    * The state key under which the prepared scope is recorded.
    *
    * Aliases NeoBuild's constant rather than repeating the string: the key is
@@ -229,6 +245,14 @@ class Preparer {
     $collection->addTailwindSource($name . ':Module', $path . '/*.{module,inc,theme}');
     if (is_dir($this->appRoot . '/' . $path . '/templates')) {
       $collection->addTailwindSource($name . ':Twig', $path . '/templates/**/*.twig');
+    }
+    // A source inside a gitignored directory (every contrib package) makes
+    // Tailwind's automatic detection walk the whole package, not just the
+    // globs above. That is what reaches config, module ymls and components,
+    // but it also reaches tests, docs and vendored scripts, whose fixture
+    // and example class names would compile into every site's stylesheet.
+    foreach (self::UNSCANNED as $type => $glob) {
+      $collection->addTailwindSourceExclusion($name . ':' . $type, $path . '/' . $glob);
     }
     $tailwind = $extension->getTailwindInfo();
     foreach ($tailwind as $key => $data) {

@@ -295,6 +295,27 @@ class PreparerTest extends KernelTestBase {
   }
 
   /**
+   * Every extension's tests, docs, vendored libraries and Markdown stay out.
+   *
+   * A source inside a gitignored directory makes Tailwind scan the whole
+   * extension, so these exclusions are what keep test fixtures and doc
+   * examples from compiling into the site's stylesheet.
+   */
+  public function testKeepsTestsDocsLibrariesAndMarkdownOutOfTheClassScan(): void {
+    $this->installTheme();
+
+    $this->preparer()->prepare('front');
+
+    $themePath = $this->container->get('extension.list.theme')->getPath('neo_build_test_theme');
+    $css = (string) file_get_contents($this->root . '/web/' . $themePath . '/src/css/tailwind.neo.css');
+    $base = $this->root . '/web/' . $themePath . '/';
+    $this->assertStringContainsString('@source "' . $base . 'src/**/*.{js,ts,jsx,tsx,php}";', $css);
+    foreach (['**/tests/**', '**/docs/**', 'lib/**', 'modules/*/lib/**', '**/*.md'] as $glob) {
+      $this->assertStringContainsString('@source not "' . $base . $glob . '";', $css);
+    }
+  }
+
+  /**
    * A scope id string and its enum case prepare the same thing.
    *
    * Drush hands `neo:build <scope>` through as a string and that has to keep

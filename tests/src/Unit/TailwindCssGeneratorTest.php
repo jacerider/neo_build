@@ -82,6 +82,21 @@ class TailwindCssGeneratorTest extends UnitTestCase {
   }
 
   /**
+   * A source exclusion is written as `@source not`, after the sources.
+   */
+  public function testRendersSourceExclusionsAfterTheSources(): void {
+    $collection = $this->populated();
+    $collection->addTailwindSourceExclusion('front:NotTests', 'themes/front/**/tests/**');
+
+    $content = (new TailwindCssGenerator())->generate($collection)->getContent();
+
+    $source = '@source "/var/www/html/web/themes/front/src/**/*.twig";';
+    $not = '@source not "/var/www/html/web/themes/front/**/tests/**";';
+    $this->assertStringContainsString($source . "\n" . $not . "\n", $content);
+    $this->assertSame(1, substr_count($content, $not));
+  }
+
+  /**
    * Everything CSS owns reaches the stylesheet, and the collection keeps it.
    */
   public function testRoutesVariablesComponentsUtilitiesAndVariantsWithoutEmptyingTheCollection(): void {

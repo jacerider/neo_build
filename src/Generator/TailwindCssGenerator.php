@@ -50,6 +50,9 @@ final class TailwindCssGenerator implements ArtifactGeneratorInterface {
     $css = new TailwindStylesheet();
     $css->addImports(array_map($absolute, $collection->getTailwindImports()));
     $css->addSources(array_map($absolute, $collection->getTailwindSources()));
+    foreach ($collection->getTailwindSourceExclusions() as $path) {
+      $css->addSourceExclusion($absolute($path));
+    }
 
     // CSS variables in the theme go to the stylesheet's theme layer; the rest
     // of the theme is the neo.json generator's, for the Tailwind plugin.

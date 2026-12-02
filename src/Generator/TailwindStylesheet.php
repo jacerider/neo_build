@@ -238,6 +238,25 @@ class TailwindStylesheet {
   }
 
   /**
+   * Exclude a path from the class scan, as `@source not`.
+   *
+   * @param string $url
+   *   The path or glob to exclude.
+   */
+  public function addSourceExclusion(string $url): self {
+    if (!preg_match('/^["\']/', $url)) {
+      $url = '"' . $url . '"';
+    }
+
+    $source = '@source not ' . $url . ';';
+    if (!in_array($source, $this->sources)) {
+      $this->sources[] = $source;
+    }
+
+    return $this;
+  }
+
+  /**
    * Add multiple source files.
    *
    * @param array $sources
